@@ -6,6 +6,8 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,11 +15,18 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm install -g eas-cli
+
+      - name: Verificar token do Expo
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "ERRO: o segredo EXPO_TOKEN está vazio ou não existe."
+            exit 1
+          fi
+          echo "Token recebido, tamanho: ${#EXPO_TOKEN}"
+          eas whoami
+
       - name: Vincular projeto ao Expo
         run: eas init --force --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
       - name: Gerar APK na nuvem do Expo
         run: eas build -p android --profile preview --non-interactive
-        env:
-          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
